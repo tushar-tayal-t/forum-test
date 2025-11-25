@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forum Discussion Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            opacity: 0.9;
+        }
+
+        .categories-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .categories-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .categories-header h2 {
+            font-size: 1.3rem;
+            color: #333;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .category-card {
+            padding: 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .category-card:hover {
+            border-color: #667eea;
+            background: #f0f2ff;
+            transform: translateY(-2px);
+        }
+
+        .category-card.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .category-icon {
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .category-card.active .category-icon {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .category-info {
+            flex: 1;
+        }
+
+        .category-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .category-count {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .topics-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .topic-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .topic-card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
+
+        .topic-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .topic-meta {
+            flex: 1;
+        }
+
+        .topic-author {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .topic-time {
+            font-size: 12px;
+            color: #8899a6;
+        }
+
+        .topic-category-badge {
+            padding: 4px 12px;
+            background: #667eea;
+            color: white;
+            border-radius: 16px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .topic-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .topic-content {
+            color: #657786;
+            margin-bottom: 15px;
+        }
+
+        .topic-tags {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            padding: 4px 12px;
+            background: #e8f0fe;
+            color: #1967d2;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .topic-files {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .file-badge {
+            padding: 6px 12px;
+            background: #f0f0f0;
+            border-radius: 6px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .topic-footer {
+            display: flex;
+            gap: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e1e8ed;
+            font-size: 14px;
+            color: #657786;
+        }
+
+        .footer-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .footer-item:hover {
+            color: #667eea;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            color: #333;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #657786;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .file-upload {
+            margin-top: 10px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .file-input-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: #f5f7fa;
+            border: 2px dashed #cbd6e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            color: #657786;
+        }
+
+        .file-input-label:hover {
+            border-color: #667eea;
+            color: #667eea;
+            background: #f0f2ff;
+        }
+
+        .file-list {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: #f5f7fa;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .file-remove {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 0;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .replies-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e1e8ed;
+        }
+
+        .replies-section h3 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .reply-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .reply-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .reply-content {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .reply-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #8899a6;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            .categories-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-bar {
+                max-width: 100%;
+            }
+
+            .topic-card {
+                padding: 16px;
+            }
+
+            .modal-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>💬 Forum Discussion</h1>
+            <p>Connect, discuss, and share knowledge with the community</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="categories-section">
+            <div class="categories-header">
+                <h2>📂 Categories</h2>
+            </div>
+            <div class="categories-grid" id="categoriesGrid"></div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-primary" onclick="openNewTopicModal()">
+                ➕ New Topic
+            </button>
+            <div class="search-bar">
+                <input type="text" placeholder="Search topics..." oninput="searchTopics(this.value)">
+            </div>
+        </div>
+
+        <div class="topics-list" id="topicsList"></div>
+    </div>
+
+    <div class="modal" id="newTopicModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Topic</h2>
+                <button class="close-btn" onclick="closeNewTopicModal()">✕</button>
+            </div>
+            <form onsubmit="createTopic(event)">
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="topicCategory" required>
+                        <option value="">Select a category</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="topicTitle" required placeholder="Enter topic title">
+                </div>
+                <div class="form-group">
+                    <label>Content</label>
+                    <textarea id="topicContent" required placeholder="Describe your topic in detail..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Tags (comma separated)</label>
+                    <input type="text" id="topicTags" placeholder="e.g., JavaScript, React, CSS">
+                </div>
+                <div class="form-group">
+                    <label>Attachments</label>
+                    <div class="file-upload">
+                        <div class="file-input-wrapper">
+                            <input type="file" id="topicFiles" multiple onchange="handleTopicFiles(event)">
+                            <label for="topicFiles" class="file-input-label">
+                                📎 Attach Files
+                            </label>
+                        </div>
+                        <div class="file-list" id="topicFileList"></div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Post Topic</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="topicDetailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Topic Details</h2>
+                <button class="close-btn" onclick="closeTopicDetailModal()">✕</button>
+            </div>
+            <div id="topicDetailContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const categories = [
+            { id: 'all', name: 'All Topics', icon: '📚', description: 'View all discussions' },
+            { id: 'general', name: 'General Discussion', icon: '💬', description: 'General topics and conversations' },
+            { id: 'product', name: 'Product Questions', icon: '❓', description: 'Questions about products and features' },
+            { id: 'technical', name: 'Technical Support', icon: '🔧', description: 'Get help with technical issues' },
+            { id: 'announcements', name: 'Announcements', icon: '📢', description: 'Official news and updates' },
+            { id: 'feedback', name: 'Feedback & Ideas', icon: '💡', description: 'Share your suggestions' }
+        ];
+
+        let topics = [
+            {
+                id: 1,
+                title: "What are the best practices for React development?",
+                content: "I'm looking to improve my React skills. What patterns and practices should I follow for building scalable applications?",
+                author: "Sarah Johnson",
+                timestamp: "2 hours ago",
+                likes: 12,
+                replies: [],
+                tags: ["React", "JavaScript", "Best Practices"],
+                files: [],
+                category: "technical"
+            },
+            {
+                id: 2,
+                title: "How to optimize website performance?",
+                content: "My website is loading slowly. What are some effective techniques to improve load times and overall performance?",
+                author: "Mike Chen",
+                timestamp: "5 hours ago",
+                likes: 8,
+                replies: [],
+                tags: ["Performance", "Web Development"],
+                files: [{name: "performance-report.pdf", size: "245 KB"}],
+                category: "product"
+            },
+            {
+                id: 3,
+                title: "Welcome to our new community forum!",
+                content: "We're excited to launch this new platform for discussions. Feel free to introduce yourself and explore the categories.",
+                author: "Admin Team",
+                timestamp: "1 day ago",
+                likes: 45,
+                replies: [],
+                tags: ["Welcome", "Community"],
+                files: [],
+                category: "announcements"
+            }
+        ];
+
+        let currentTopicFiles = [];
+        let currentReplyFiles = [];
+        let nextTopicId = 4;
+        let selectedCategory = 'all';
+
+        function renderCategories() {
+            const grid = document.getElementById('categoriesGrid');
+            grid.innerHTML = '';
+
+            categories.forEach(category => {
+                const count = category.id === 'all'
+                    ? topics.length
+                    : topics.filter(t => t.category === category.id).length;
+
+                const card = document.createElement('div');
+                card.className = 'category-card' + (selectedCategory === category.id ? ' active' : '');
+                card.onclick = () => filterByCategory(category.id);
+
+                card.innerHTML = `
+                    <div class="category-icon">${category.icon}</div>
+                    <div class="category-info">
+                        <div class="category-name">${category.name}</div>
+                        <div class="category-count">${count} topic${count !== 1 ? 's' : ''}</div>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function filterByCategory(categoryId) {
+            selectedCategory = categoryId;
+            renderCategories();
+            renderTopics();
+        }
+
+        function populateCategorySelect() {
+            const select = document.getElementById('topicCategory');
+            select.innerHTML = '<option value="">Select a category</option>';
+
+            categories.forEach(category => {
+                if (category.id !== 'all') {
+                    const option = document.createElement('option');
+                    option.value = category.id;
+                    option.textContent = category.icon + ' ' + category.name;
+                    select.appendChild(option);
+                }
+            });
+        }
+
+        function renderTopics(topicsToRender) {
+            if (!topicsToRender) {
+                topicsToRender = selectedCategory === 'all'
+                    ? topics
+                    : topics.filter(t => t.category === selectedCategory);
+            }
+
+            const topicsList = document.getElementById('topicsList');
+            topicsList.innerHTML = '';
+
+            if (topicsToRender.length === 0) {
+                topicsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <h3>No topics found</h3>
+                        <p>Be the first to start a discussion in this category!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            topicsToRender.forEach(topic => {
+                const topicCard = document.createElement('div');
+                topicCard.className = 'topic-card';
+                topicCard.onclick = () => openTopicDetail(topic.id);
+
+                const initials = topic.author.split(' ').map(n => n[0]).join('');
+                const categoryInfo = categories.find(c => c.id === topic.category);
+
+                let filesHtml = '';
+                if (topic.files && topic.files.length > 0) {
+                    filesHtml = '<div class="topic-files">';
+                    topic.files.forEach(file => {
+                        filesHtml += `<div class="file-badge">📎 ${file.name} (${file.size})</div>`;
+                    });
+                    filesHtml += '</div>';
+                }
+
+                let tagsHtml = '';
+                if (topic.tags && topic.tags.length > 0) {
+                    tagsHtml = '<div class="topic-tags">';
+                    topic.tags.forEach(tag => {
+                        tagsHtml += `<span class="tag">${tag}</span>`;
+                    });
+                    tagsHtml += '</div>';
+                }
+
+                topicCard.innerHTML = `
+                    <div class="topic-header">
+                        <div class="avatar">${initials}</div>
+                        <div class="topic-meta">
+                            <div class="topic-author">${topic.author}</div>
+                            <div class="topic-time">⏰ ${topic.timestamp}</div>
+                        </div>
+                        <div class="topic-category-badge">${categoryInfo.icon} ${categoryInfo.name}</div>
+                    </div>
+                    <div class="topic-title">${topic.title}</div>
+                    <div class="topic-content">${topic.content}</div>
+                    ${tagsHtml}
+                    ${filesHtml}
+                    <div class="topic-footer">
+                        <div class="footer-item" onclick="event.stopPropagation(); likeTopic(${topic.id})">
+                            👍 ${topic.likes} Likes
+                        </div>
+                        <div class="footer-item">
+                            💬 ${topic.replies.length} Replies
+                        </div>
+                    </div>
+                `;
+
+                topicsList.appendChild(topicCard);
+            });
+        }
+
+        function openNewTopicModal() {
+            populateCategorySelect();
+            document.getElementById('newTopicModal').classList.add('active');
+        }
+
+        function closeNewTopicModal() {
+            document.getElementById('newTopicModal').classList.remove('active');
+            document.getElementById('topicCategory').value = '';
+            document.getElementById('topicTitle').value = '';
+            document.getElementById('topicContent').value = '';
+            document.getElementById('topicTags').value = '';
+            currentTopicFiles = [];
+            document.getElementById('topicFileList').innerHTML = '';
+        }
+
+        function handleTopicFiles(event) {
+            const files = Array.from(event.target.files);
+            files.forEach(file => {
+                currentTopicFiles.push({
+                    name: file.name,
+                    size: (file.size / 1024).toFixed(2) + ' KB'
+                });
+            });
+            renderTopicFileList();
+        }
+
+        function renderTopicFileList() {
+            const fileList = document.getElementById('topicFileList');
+            fileList.innerHTML = '';
+            currentTopicFiles.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <span>📎 ${file.name} (${file.size})</span>
+                    <button type="button" class="file-remove" onclick="removeTopicFile(${index})">✕</button>
+                `;
+                fileList.appendChild(fileItem);
+            });
+        }
+
+        function removeTopicFile(index) {
+            currentTopicFiles.splice(index, 1);
+            renderTopicFileList();
+        }
+
+        function createTopic(event) {
+            event.preventDefault();
+
+            const category = document.getElementById('topicCategory').value;
+            const title = document.getElementById('topicTitle').value;
+            const content = document.getElementById('topicContent').value;
+            const tagsInput = document.getElementById('topicTags').value;
+            const tags = tagsInput ? tagsInput.split(',').map(t => t.trim()) : [];
+
+            const newTopic = {
+                id: nextTopicId++,
+                title,
+                content,
+                author: "Current User",
+                timestamp: "Just now",
+                likes: 0,
+                replies: [],
+                tags,
+                files: [...currentTopicFiles],
+                category
+            };
+
+            topics.unshift(newTopic);
+            renderTopics();
+            renderCategories();
+            closeNewTopicModal();
+            currentTopicFiles = [];
+        }
+
+        function likeTopic(topicId) {
+            const topic = topics.find(t => t.id === topicId);
+            if (topic) {
+                topic.likes++;
+                renderTopics();
+            }
+        }
+
+        function openTopicDetail(topicId) {
+            const topic = topics.find(t => t.id === topicId);
+            if (!topic) return;
+
+            const modal = document.getElementById('topicDetailModal');
+            const content = document.getElementById('topicDetailContent');
+
+            const initials = topic.author.split(' ').map(n => n[0]).join('');
+            const categoryInfo = categories.find(c => c.id === topic.category);
+
+            let filesHtml = '';
+            if (topic.files && topic.files.length > 0) {
+                filesHtml = '<div class="topic-files">';
+                topic.files.forEach(file => {
+                    filesHtml += `<div class="file-badge">📎 ${file.name} (${file.size})</div>`;
+                });
+                filesHtml += '</div>';
+            }
+
+            let tagsHtml = '';
+            if (topic.tags && topic.tags.length > 0) {
+                tagsHtml = '<div class="topic-tags">';
+                topic.tags.forEach(tag => {
+                    tagsHtml += `<span class="tag">${tag}</span>`;
+                });
+                tagsHtml += '</div>';
+            }
+
+            let repliesHtml = '';
+            if (topic.replies.length > 0) {
+                repliesHtml = '<div class="replies-section"><h3>💬 Replies</h3>';
+                topic.replies.forEach(reply => {
+                    const replyInitials = reply.author.split(' ').map(n => n[0]).join('');
+                    let replyFilesHtml = '';
+                    if (reply.files && reply.files.length > 0) {
+                        replyFilesHtml = '<div class="topic-files">';
+                        reply.files.forEach(file => {
+                            replyFilesHtml += `<div class="file-badge">📎 ${file.name} (${file.size})</div>`;
+                        });
+                        replyFilesHtml += '</div>';
+                    }
+                    repliesHtml += `
+                        <div class="reply-card">
+                            <div class="reply-header">
+                                <div class="avatar">${replyInitials}</div>
+                                <div class="topic-meta">
+                                    <div class="topic-author">${reply.author}</div>
+                                    <div class="topic-time">⏰ ${reply.timestamp}</div>
+                                </div>
+                            </div>
+                            <div class="reply-content">${reply.content}</div>
+                            ${replyFilesHtml}
+                            <div class="footer-item" onclick="likeReply(${topic.id}, ${reply.id})">
+                                👍 ${reply.likes} Likes
+                            </div>
+                        </div>
+                    `;
+                });
+                repliesHtml += '</div>';
+            }
+
+            content.innerHTML = `
+                <div style="margin-bottom: 16px;">
+                    <div class="topic-category-badge">${categoryInfo.icon} ${categoryInfo.name}</div>
+                </div>
+                <div class="topic-header">
+                    <div class="avatar">${initials}</div>
+                    <div class="topic-meta">
+                        <div class="topic-author">${topic.author}</div>
+                        <div class="topic-time">⏰ ${topic.timestamp}</div>
+                    </div>
+                </div>
+                <div class="topic-title">${topic.title}</div>
+                <div class="topic-content">${topic.content}</div>
+                ${tagsHtml}
+                ${filesHtml}
+                <div class="topic-footer">
+                    <div class="footer-item" onclick="likeTopic(${topic.id}); openTopicDetail(${topic.id})">
+                        👍 ${topic.likes} Likes
+                    </div>
+                    <div class="footer-item">
+                        💬 ${topic.replies.length} Replies
+                    </div>
+                </div>
+                ${repliesHtml}
+                <div class="reply-form">
+                    <h3>Add a Reply</h3>
+                    <form onsubmit="addReply(event, ${topic.id})">
+                        <div class="form-group">
+                            <textarea id="replyContent" required placeholder="Write your reply..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <div class="file-upload">
+                                <div class="file-input-wrapper">
+                                    <input type="file" id="replyFiles" multiple onchange="handleReplyFiles(event)">
+                                    <label for="replyFiles" class="file-input-label">
+                                        📎 Attach Files
+                                    </label>
+                                </div>
+                                <div class="file-list" id="replyFileList"></div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">📤 Post Reply</button>
+                    </form>
+                </div>
+            `;
+
+            modal.classList.add('active');
+        }
+
+        function closeTopicDetailModal() {
+            document.getElementById('topicDetailModal').classList.remove('active');
+            currentReplyFiles = [];
+        }
+
+        function handleReplyFiles(event) {
+            const files = Array.from(event.target.files);
+            files.forEach(file => {
+                currentReplyFiles.push({
+                    name: file.name,
+                    size: (file.size / 1024).toFixed(2) + ' KB'
+                });
+            });
+            renderReplyFileList();
+        }
+
+        function renderReplyFileList() {
+            const fileList = document.getElementById('replyFileList');
+            fileList.innerHTML = '';
+            currentReplyFiles.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <span>📎 ${file.name} (${file.size})</span>
+                    <button type="button" class="file-remove" onclick="removeReplyFile(${index})">✕</button>
+                `;
+                fileList.appendChild(fileItem);
+            });
+        }
+
+        function removeReplyFile(index) {
+            currentReplyFiles.splice(index, 1);
+            renderReplyFileList();
+        }
+
+        function addReply(event, topicId) {
+            event.preventDefault();
+
+            const content = document.getElementById('replyContent').value;
+            const topic = topics.find(t => t.id === topicId);
+
+            if (topic) {
+                const newReply = {
+                    id: topic.replies.length + 1,
+                    content,
+                    author: "Current User",
+                    timestamp: "Just now",
+                    likes: 0,
+                    files: [...currentReplyFiles]
+                };
+
+                topic.replies.push(newReply);
+                currentReplyFiles = [];
+                openTopicDetail(topicId);
+                renderTopics();
+                renderCategories();
+            }
+        }
+
+        function likeReply(topicId, replyId) {
+            const topic = topics.find(t => t.id === topicId);
+            if (topic) {
+                const reply = topic.replies.find(r => r.id === replyId);
+                if (reply) {
+                    reply.likes++;
+                    openTopicDetail(topicId);
+                }
+            }
+        }
+
+        function searchTopics(query) {
+            if (!query.trim()) {
+                renderTopics();
+                return;
+            }
+
+            let filtered = topics.filter(topic =>
+                topic.title.toLowerCase().includes(query.toLowerCase()) ||
+                topic.content.toLowerCase().includes(query.toLowerCase()) ||
+                topic.tags.some(tag => tag.toLowerCase().includes(query.toLowerCase()))
+            );
+
+            if (selectedCategory !== 'all') {
+                filtered = filtered.filter(t => t.category === selectedCategory);
+            }
+
+            renderTopics(filtered);
+        }
+
+        renderCategories();
+        renderTopics();
+    </script>
+</body>
+</html>
